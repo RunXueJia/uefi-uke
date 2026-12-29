@@ -62,7 +62,7 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   // address sits in the otherwise unlisted 2-4 GiB hole (0xC3A00000..0xD8000000), where the
   // panic-pram experiment (0xC4000000) already proved writable DRAM.
   {"GMU Pool", 0xC8000000, 0x02000000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
-  {"FD Reserved", 0xA7000000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
+  {"FD Reserved", 0xA7000000, 0x00100000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   {"UEFI FD", 0xA7100000, 0x00500000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK},
   // The 5 MiB FD now ends exactly at 0xA7600000, so what used to be the tail of "UEFI FD Reserved"
   // is FD content. The one page that no region covered (0xA7600000-0xA7601000) is mapped here: the
@@ -129,6 +129,10 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   {"DRAM bank high 0x8C0000000", 0x8C0000000, 0x13FDF0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN},
   {"Uke Boot Stamps", 0x9FFDF0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
   {"Uke Pram Window", 0x9FFE00000, 0x00200000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+  // 12 GB SKU upper 4 GiB (0xA00000000..0xB00000000): 1 GiB-aligned L1 block (zero extra SEC L2/L3 tables).
+  // NoHob + MEM_RES maps the L1 MMU blocks in SEC without creating any GCD/EFI descriptor, so 8 GB SKUs
+  // never see or allocate from it; UkeBootMemoryDxe registers it via gDS->AddMemorySpace() on 12 GB SKUs.
+  {"DRAM bank high 12G 0xA00000000", 0xA00000000, 0x100000000, NoHob, MEM_RES, UNCACHEABLE, Reserv, WRITE_BACK_XN},
   {"IMEM Base", 0x14680000, 0x0002A000, NoHob, MMAP_IO, INITIALIZED, Conv, NS_DEVICE},
   {"IMEM Cookie Base", 0x146AA000, 0x00016000, AddDev, MMAP_IO, INITIALIZED, Conv, NS_DEVICE},
   {"IPC_ROUTER_TOP", 0x00400000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
@@ -139,6 +143,8 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   {"SECURITY CONTROL", 0x00780000, 0x00007000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
   {"QUP", 0x00800000, 0x00300000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
   {"PRNG_CFG_PRNG", 0x010C0000, 0x0000C000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
+  // SM7675 UFSHCI controller (live DT: ufshc@1d84000, size 0x3000) for open-source UkeUfsEspDxe.
+  {"UFS_HC", 0x01D84000, 0x00004000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
   {"CRYPTO0 CRYPTO", 0x01DC0000, 0x00040000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
   {"CORE_TOP_CSR", 0x01F00000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
   // GFX: the whole 0x03D00000-aperture in one entry, deliberately not split. The live device tree

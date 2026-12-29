@@ -232,7 +232,7 @@
   gUkePkgTokenSpaceGuid.PcdUkeUsbCoreProbe|1
   gUkePkgTokenSpaceGuid.PcdUkeUsbPhyDump|1
   gUkePkgTokenSpaceGuid.PcdUkeRamoopsBase|0xA7000000
-  gUkePkgTokenSpaceGuid.PcdUkeRamoopsSize|0x00100000
+  gUkePkgTokenSpaceGuid.PcdUkeRamoopsSize|0
   gUkePkgTokenSpaceGuid.PcdUkePageHoldSeconds|20
   gUkePkgTokenSpaceGuid.PcdUkeHeartbeatSeconds|1
   gUkePkgTokenSpaceGuid.PcdUkeHeartbeatStallHook|0
