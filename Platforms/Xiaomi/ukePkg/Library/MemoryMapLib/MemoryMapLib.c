@@ -93,9 +93,10 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   //
   // The heap is therefore two runs with this hole between them rather than one run that silently
   // contains it. Losing allocator space costs nothing here: the FD is 5 MiB.
-  {"ABL initrd handoff", 0xB2000000, 0x06000000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
-  // 0xB8000000-0xBAB00000 is left unmapped on purpose: the upstream record's fix starts its heap at
-  // 0xBAB00000, and there is no evidence this board needs those 43 MiB.
+  // HyperOS 4 on the 16 GB unit reported a translation fault at 0xBAA00000
+  // within the ABL handoff gap. Map that gap as reserved memory up to the DXE
+  // heap so the firmware can read the handoff without allocating in it.
+  {"ABL initrd handoff", 0xB2000000, 0x08B00000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
   {"DXE Heap high", 0xBAB00000, 0x08F00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN},
   // High DRAM banks from the live DT /memory reg (uke-live.dtb, 12 GB device): the SM7675 puts most
   // RAM above 4 GiB exactly like SM8550, and the two ranges are physically adjacent, so DarwinBoot's
