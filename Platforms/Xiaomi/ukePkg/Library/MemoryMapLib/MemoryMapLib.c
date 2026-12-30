@@ -3,6 +3,7 @@
 // Reserved-memory ranges come from the live stock DT (uke-live.dtb).
 // UEFI-owned ranges follow the Mu-Silicium FD/stack layout used by muyu/sheng.
 #include <Library/MemoryMapLib.h>
+#include <UkeDramRanges.h>
 
 STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   {"gunyah_hyp_region@80000000", 0x80000000, 0x00E00000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},
@@ -129,10 +130,10 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   {"DRAM bank high 0x8C0000000", 0x8C0000000, 0x13FDF0000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN},
   {"Uke Boot Stamps", 0x9FFDF0000, 0x00010000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
   {"Uke Pram Window", 0x9FFE00000, 0x00200000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
-  // 12 GB SKU upper 4 GiB (0xA00000000..0xB00000000): 1 GiB-aligned L1 block (zero extra SEC L2/L3 tables).
-  // NoHob + MEM_RES maps the L1 MMU blocks in SEC without creating any GCD/EFI descriptor, so 8 GB SKUs
-  // never see or allocate from it; UkeBootMemoryDxe registers it via gDS->AddMemorySpace() on 12 GB SKUs.
-  {"DRAM bank high 12G 0xA00000000", 0xA00000000, 0x100000000, NoHob, MEM_RES, UNCACHEABLE, Reserv, WRITE_BACK_XN},
+  // Upper DDR on the 12 and 16 GB SKUs. Map with 1 GiB blocks without creating
+  // memory HOBs. UkeBootMemoryDxe registers only the live, unreserved ranges.
+  {"DRAM bank high extension", UKE_EXTENDED_DRAM_BASE, UKE_EXTENDED_DRAM_END - UKE_EXTENDED_DRAM_BASE,
+   NoHob, MEM_RES, UNCACHEABLE, Reserv, WRITE_BACK_XN},
   {"IMEM Base", 0x14680000, 0x0002A000, NoHob, MMAP_IO, INITIALIZED, Conv, NS_DEVICE},
   {"IMEM Cookie Base", 0x146AA000, 0x00016000, AddDev, MMAP_IO, INITIALIZED, Conv, NS_DEVICE},
   {"IPC_ROUTER_TOP", 0x00400000, 0x00100000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},
