@@ -1820,6 +1820,11 @@ UkeUsbLogReadyToBoot (
 
   UkeRamoopsPublish ();
 
+  if (HoldSeconds == 0) {
+    Log ("UKE-LOG: USB mass-storage window disabled, booting on");
+    return;
+  }
+
   Status = gBS->LocateProtocol (&mUsbMsdProtocolGuid, NULL, (VOID **)&Msd);
   Log ("UKE-LOG: usb-msd %r", Status);
   if (EFI_ERROR (Status)) {
@@ -1962,6 +1967,10 @@ UkeUsbLogDxeEntry (
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "UKE-LOG: cannot arm ReadyToBoot: %r\n", Status));
     return Status;
+  }
+
+  if (PcdGet32 (PcdUkeUsbHandoff) == 0) {
+    return EFI_SUCCESS;
   }
 
   //

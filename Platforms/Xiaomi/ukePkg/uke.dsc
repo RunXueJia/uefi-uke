@@ -199,7 +199,7 @@
   #
   # USB log channel (UkeUsbLogDxe): seconds the mass-storage window stays open.
   #
-  gUkePkgTokenSpaceGuid.PcdUkeUsbLogHoldSeconds|20
+  gUkePkgTokenSpaceGuid.PcdUkeUsbLogHoldSeconds|0
 
   #
   # The kernel's own panic log window. Verified against the shipped ADT:
@@ -217,7 +217,7 @@
   # never writes - and every previous boot reported "0 KiB of text": the pram was all zeros.
   gUkePkgTokenSpaceGuid.PcdUkePramBase|0xFF800000
   gUkePkgTokenSpaceGuid.PcdUkePramSize|0x00380000
-  gUkePkgTokenSpaceGuid.PcdUkeUsbHandoff|1
+  gUkePkgTokenSpaceGuid.PcdUkeUsbHandoff|0
   gUkePkgTokenSpaceGuid.PcdUkeUsbProbeHoldSeconds|10
   #
   # The USB30 GDSC is power-gated at hand-off unless the firmware powers it: the
